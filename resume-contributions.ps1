@@ -1,7 +1,7 @@
 param(
     [datetime]$StartDate = '2026-06-20',
     [datetime]$EndDate = (Get-Date),
-    [int]$CommitsPerDay = 1,
+    [int]$CommitsPerDay = 12,
     [string]$TimeZoneOffset = '+05:30'
 )
 
