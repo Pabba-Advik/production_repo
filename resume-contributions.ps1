@@ -8,6 +8,24 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+function Add-ContributionLine {
+    param(
+        [string]$Path,
+        [string]$Line
+    )
+
+    for ($attempt = 1; $attempt -le 30; $attempt++) {
+        try {
+            Add-Content -LiteralPath $Path -Value "`n$Line" -ErrorAction Stop
+            return
+        }
+        catch [System.IO.IOException] {
+            if ($attempt -eq 30) { throw }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
+
 if ($CommitsPerDay -lt 1) {
     throw 'CommitsPerDay must be at least 1.'
 }
@@ -30,7 +48,7 @@ while ($date -le $EndDate.Date) {
     for ($commitNumber = 0; $commitNumber -lt $CommitsPerDay; $commitNumber++) {
         $timestamp = $date.AddHours(20).AddMinutes($StartMinute + $commitNumber)
         $message = 'Contribution: {0:yyyy-MM-dd HH:mm}' -f $timestamp
-        Add-Content -LiteralPath $readmePath -Value "`n$message"
+        Add-ContributionLine -Path $readmePath -Line $message
 
         $gitTimestamp = '{0:yyyy-MM-ddTHH:mm:ss}{1}' -f $timestamp, $TimeZoneOffset
         $previousAuthorDate = $env:GIT_AUTHOR_DATE
