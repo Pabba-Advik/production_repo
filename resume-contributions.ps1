@@ -19,7 +19,7 @@ function Add-ContributionLine {
             Add-Content -LiteralPath $Path -Value "`n$Line" -ErrorAction Stop
             return
         }
-        catch [System.IO.IOException] {
+        catch [System.Exception] {
             if ($attempt -eq 30) { throw }
             Start-Sleep -Milliseconds 250
         }
