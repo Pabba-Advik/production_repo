@@ -2,6 +2,7 @@ param(
     [datetime]$StartDate = '2026-06-20',
     [datetime]$EndDate = (Get-Date),
     [int]$CommitsPerDay = 12,
+    [int]$StartMinute = 0,
     [string]$TimeZoneOffset = '+05:30'
 )
 
@@ -9,6 +10,10 @@ $ErrorActionPreference = 'Stop'
 
 if ($CommitsPerDay -lt 1) {
     throw 'CommitsPerDay must be at least 1.'
+}
+
+if ($StartMinute -lt 0 -or $StartMinute + $CommitsPerDay -gt 60) {
+    throw 'StartMinute plus CommitsPerDay must fit within one hour.'
 }
 
 if ($EndDate.Date -lt $StartDate.Date) {
@@ -23,7 +28,7 @@ if (-not (Test-Path -LiteralPath $readmePath)) {
 $date = $StartDate.Date
 while ($date -le $EndDate.Date) {
     for ($commitNumber = 0; $commitNumber -lt $CommitsPerDay; $commitNumber++) {
-        $timestamp = $date.AddHours(20).AddMinutes($commitNumber)
+        $timestamp = $date.AddHours(20).AddMinutes($StartMinute + $commitNumber)
         $message = 'Contribution: {0:yyyy-MM-dd HH:mm}' -f $timestamp
         Add-Content -LiteralPath $readmePath -Value "`n$message"
 
