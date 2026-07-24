@@ -33,7 +33,7 @@ while ($date -le $EndDate.Date) {
         try {
             $env:GIT_AUTHOR_DATE = $gitTimestamp
             $env:GIT_COMMITTER_DATE = $gitTimestamp
-            git add -- README.md resume-contributions.ps1
+            git -c core.autocrlf=false add -- README.md resume-contributions.ps1
             if ($LASTEXITCODE -ne 0) { throw 'git add failed.' }
             git commit -m $message
             if ($LASTEXITCODE -ne 0) { throw "git commit failed for $message." }
